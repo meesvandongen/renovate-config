@@ -7,7 +7,9 @@
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "rebaseWhen": "conflicted",
+  "prHourlyLimit": 0,
   "assignees": ["meesvandongen"],
+  "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
   "packageRules": [
     {
       "description": "Group all non-major updates into one weekly PR and merge it once CI passes",
@@ -20,11 +22,34 @@
       "description": "Keep each major update in its own PR and merge it once CI passes",
       "matchUpdateTypes": ["major"],
       "automerge": true
+    },
+    {
+      "description": "vite-plus pins an exact @voidzero-dev/vite-plus-core version, which the `vite` catalog alias must match: update them together, whatever the update type of each, or both PRs fail",
+      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"],
+      "groupName": "vite-plus",
+      "groupSlug": "vite-plus",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "changesets/action v2 needs @changesets/cli v3: update their majors together. Release workflows only run on the default branch, so CI on the PR cannot prove them: review before merging",
+      "matchPackageNames": ["changesets/action", "@changesets/**"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "changesets (major)",
+      "groupSlug": "changesets-major",
+      "automerge": false
     }
   ],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
-    "schedule": ["before 6am on the first day of the month"]
-  }
+    "schedule": ["before 6am on the first day of the month"],
+    "minimumReleaseAgeBehaviour": "timestamp-optional"
+  },
+  "logLevelRemap": [
+    {
+      "description": "Lock file maintenance never has a release timestamp; that is expected, not worth a Dependency Dashboard warning",
+      "matchMessage": "/Some .+ did not have a releaseTimestamp, but as we're running with minimumReleaseAgeBehaviour=timestamp-optional, proceeding/",
+      "newLogLevel": "info"
+    }
+  ]
 }
